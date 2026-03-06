@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>게시글 목록</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            margin: 0 0 8px;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .page-description {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .search-box {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-select,
+        .search-input {
+            height: 44px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 14px;
+            background-color: #fff;
+        }
+
+        .search-select {
+            min-width: 180px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .search-select:focus,
+        .search-input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-search {
+            height: 44px;
+            padding: 0 18px;
+            background-color: #111827;
+            color: #fff;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: #fff;
+        }
+
+        .table-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f9fafb;
+        }
+
+        th, td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #eef1f4;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            font-weight: 700;
+            color: #374151;
+        }
+
+        tbody tr:hover {
+            background-color: #fafcff;
+        }
+
+        .col-title {
+            width: auto;
+        }
+
+        .col-author {
+            width: 180px;
+        }
+
+        .col-created-at {
+            width: 180px;
+        }
+
+        .post-link {
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .post-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty-box {
+            padding: 60px 20px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 15px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin: 28px 0 0;
+            flex-wrap: wrap;
+        }
+
+        .page-link {
+            min-width: 40px;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            background-color: #fff;
+            color: #374151;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .page-link:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .page-link.active {
+            background-color: #2563eb;
+            color: #fff;
+            border-color: #2563eb;
+        }
+
+        .page-link.disabled {
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        .bottom-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-select,
+            .search-input,
+            .btn-search {
+                width: 100%;
+            }
+
+            .col-author,
+            .col-created-at {
+                width: 140px;
+            }
+
+            .bottom-actions {
+                justify-content: stretch;
+            }
+
+            .bottom-actions .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="page-header">
+        <h1 class="page-title">게시글 목록</h1>
+    </div>
+
+    <div class="search-box">
+        <form th:action="@{/post}" th:object="${searchCond}" method="get" class="search-form">
+            <select th:field="*{searchType}" class="search-select">
+                <option value="">검색 조건 선택</option>
+                <option value="AUTHOR">작성자</option>
+                <option value="TITLE">제목</option>
+                <option value="TITLE_CONTENT">제목/내용</option>
+            </select>
+
+            <input
+                    type="text"
+                    th:field="*{keyword}"
+                    class="search-input"
+                    placeholder="검색어를 입력하세요"
+            >
+
+            <button type="submit" class="btn btn-search">검색</button>
+        </form>
+    </div>
+
+    <div th:if="${page != null and !#lists.isEmpty(page.content)}" class="table-card">
+        <table>
+            <thead>
+            <tr>
+                <th class="col-title">제목</th>
+                <th class="col-author">저자</th>
+                <th class="col-created-at">작성일시</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="post : ${page.content}">
+                <td>
+                    <a
+                            class="post-link"
+                            th:href="@{/post/{postId}(postId=${post.id})}"
+                            th:text="${post.title}">
+                        게시글 제목
+                    </a>
+                </td>
+                <td th:text="${post.author}">작성자</td>
+                <td th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">2026-03-06 14:30</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${page == null or #lists.isEmpty(page.content)}" class="empty-box">
+        조회된 게시글이 없습니다.
+    </div>
+
+    <div class="pagination" th:if="${page != null and page.totalPages > 0}">
+        <a
+                class="page-link"
+                th:classappend="${page.first} ? ' disabled' : ''"
+                th:href="${page.first} ? '#' : @{/post(page=${page.number - 1}, size=10, searchType=${searchCond.searchType}, keyword=${searchCond.keyword})}">
+            이전
+        </a>
+
+        <a
+                th:each="pageNum : ${#numbers.sequence(0, page.totalPages - 1)}"
+                class="page-link"
+                th:classappend="${pageNum == page.number} ? ' active' : ''"
+                th:href="@{/post(page=${pageNum}, size=10, searchType=${searchCond.searchType}, keyword=${searchCond.keyword})}"
+                th:text="${pageNum + 1}">
+            1
+        </a>
+
+        <a
+                class="page-link"
+                th:classappend="${page.last} ? ' disabled' : ''"
+                th:href="${page.last} ? '#' : @{/post(page=${page.number + 1}, size=10, searchType=${searchCond.searchType}, keyword=${searchCond.keyword})}">
+            다음
+        </a>
+    </div>
+
+    <div class="bottom-actions">
+        <a th:href="@{/post/new}" class="btn btn-primary">글쓰기</a>
+    </div>
+
+</div>
+</body>
+</html>
